@@ -10,6 +10,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using PowerGym.Web.Data;
+using PowerGym.Web.Configuracion;
 
 namespace PowerGym.Web
 {
@@ -28,12 +29,16 @@ namespace PowerGym.Web
         {
             services.AddRazorPages();
             services.AddServerSideBlazor();
+            services.AgregarPowerGym();
+            services.AgregarBaseDeDatos();
             services.AddSingleton<WeatherForecastService>();
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
-        public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
+        public void Configure(IApplicationBuilder app, IWebHostEnvironment env, IServiceProvider proveedor)
         {
+            proveedor.CrearBaseDeDatos();
+            proveedor.ConectarEventos();
             if (env.IsDevelopment())
             {
                 app.UseDeveloperExceptionPage();
@@ -55,6 +60,12 @@ namespace PowerGym.Web
                 endpoints.MapBlazorHub();
                 endpoints.MapFallbackToPage("/_Host");
             });
+
+            
         }
+
+        
+
+        
     }
 }

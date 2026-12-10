@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using PowerGym.Web.Configuracion;
 
 namespace PowerGym.Web
 {
@@ -21,6 +22,11 @@ namespace PowerGym.Web
                 .ConfigureWebHostDefaults(webBuilder =>
                 {
                     webBuilder.UseStartup<Startup>();
+                    builder.Services.AddRazorComponents().AddInteractiveServerComponents();
+                    builder.Services.AgregarPowerGym();          // <- nueva, justo debajo de la anterior
+
+                    var app = builder.Build();
+                    app.Services.ConectarEventos();
                 });
     }
 }
