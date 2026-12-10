@@ -147,3 +147,15 @@ Id,IdDestinatario,EsEntrenador,Fecha,Tipo,Leida,Mensaje
 146,17,true,2026-11-24 21:13:28,MedicionPronto,false,Se acerca la medicion de Alejandra Vargas: corresponde el 01/12/2026
 147,27,true,2026-11-24 21:13:28,MedicionPronto,false,Se acerca la medicion de Camila Vega: corresponde el 01/12/2026
 148,37,true,2026-11-24 21:13:28,MedicionPronto,false,Se acerca la medicion de Karina Araya: corresponde el 01/12/2026
+149,3,true,2026-11-28 19:47:26,MedicionPronto,false,Se acerca la medicion de Karen Ramirez: corresponde el 02/12/2026
+150,5,true,2026-11-28 19:47:26,MedicionPronto,false,Se acerca la medicion de Maria Lopez: corresponde el 04/12/2026
+151,9,true,2026-11-28 19:47:26,MedicionPronto,false,Se acerca la medicion de Andrea Torres: corresponde el 03/12/2026
+152,13,true,2026-11-28 19:47:26,MedicionPronto,false,Se acerca la medicion de Valentina Ruiz: corresponde el 02/12/2026
+153,19,true,2026-11-28 19:47:26,MedicionPronto,false,Se acerca la medicion de Gabriela Romero: corresponde el 03/12/2026
+154,23,true,2026-11-28 19:47:26,MedicionPronto,false,Se acerca la medicion de Lucia Cruz: corresponde el 02/12/2026
+155,25,true,2026-11-28 19:47:26,MedicionPronto,false,Se acerca la medicion de Beatriz Aguilar: corresponde el 04/12/2026
+156,29,true,2026-11-28 19:47:26,MedicionPronto,false,Se acerca la medicion de Paola Salazar: corresponde el 03/12/2026
+157,33,true,2026-11-28 19:47:26,MedicionPronto,false,Se acerca la medicion de Monica Alvarado: corresponde el 02/12/2026
+158,35,true,2026-11-28 19:47:26,MedicionPronto,false,Se acerca la medicion de Yesenia Campos: corresponde el 04/12/2026
+159,42,false,2026-11-28 19:49:58,InsigniaVerguenza,false,Te asignaron la insignia de la verguenza Sillon fiel
+160,42,false,2026-11-28 19:49:58,InsigniaVerguenza,false,Te asignaron la insignia de la verguenza Sin rastro

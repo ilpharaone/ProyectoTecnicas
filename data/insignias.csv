@@ -45,7 +45,6 @@ Id,IdUsuario,Categoria,Tipo,Nombre,Descripcion,FechaObtenida
 44,21,Logro,Visitas,Rey de las visitas,20 o mas visitas al gimnasio,2026-11-20
 45,21,Verguenza,ObjetivosIncumplidos,Meta pendiente,No cumplio sus metas de Musculo ni de grasa,2026-11-20
 46,22,Logro,Grasa,Quemagrasa,Bajo 2 puntos o mas de grasa corporal,2026-11-20
-47,22,Verguenza,PocasVisitas,Sillon fiel,Esta entre los 10 usuarios con menos visitas,2026-11-20
 48,23,Verguenza,ObjetivosIncumplidos,Meta pendiente,No cumplio sus metas de Musculo ni de grasa,2026-11-20
 49,24,Logro,Musculo,Musculo en alza,Gano 1 kg o mas de masa muscular,2026-11-20
 50,24,Logro,Grasa,Quemagrasa,Bajo 2 puntos o mas de grasa corporal,2026-11-20
@@ -81,3 +80,5 @@ Id,IdUsuario,Categoria,Tipo,Nombre,Descripcion,FechaObtenida
 81,41,Verguenza,PocasVisitas,Sillon fiel,Esta entre los 10 usuarios con menos visitas,2026-11-21
 82,41,Verguenza,SinProgreso,Sin rastro,No ha registrado ninguna medicion,2026-11-21
 83,1,Logro,Visitas,Rey de las visitas,20 o mas visitas al gimnasio,2026-11-23
+84,42,Verguenza,PocasVisitas,Sillon fiel,Esta entre los 10 usuarios con menos visitas,2026-11-28
+85,42,Verguenza,SinProgreso,Sin rastro,No ha registrado ninguna medicion,2026-11-28
