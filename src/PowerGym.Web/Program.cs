@@ -22,10 +22,11 @@ namespace PowerGym.Web
                 .ConfigureWebHostDefaults(webBuilder =>
                 {
                     webBuilder.UseStartup<Startup>();
-                    builder.Services.AddRazorComponents().AddInteractiveServerComponents();
-                    builder.Services.AgregarPowerGym();          // <- nueva, justo debajo de la anterior
+                    builder.Services.AgregarBaseDeDatos();
+                    builder.Services.AgregarPowerGym();          
 
                     var app = builder.Build();
+                    app.services.CrearBaseDeDatos();
                     app.Services.ConectarEventos();
                 });
     }

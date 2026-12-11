@@ -8,6 +8,8 @@ using PowerGym.Repositorios;
 using PowerGym.Servicios;
 using System.IO;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.EntityFrameworkCore;
+using PowerGym.Nucleo.Datos;
 
 namespace PowerGym.Web.Configuracion
 {
@@ -72,6 +74,24 @@ namespace PowerGym.Web.Configuracion
             notificaciones.GenerarAvisosAlCargar();
             insignias.EvaluarTodos();
         }
+
+        public static IServiceCollection AgregarBaseDeDatos(this IServiceCollection servicios)
+        {
+            
+            string ruta = Path.Combine(RutaDatos.Carpeta(), "powergym.db");
+
+            
+            servicios.AddDbContextFactory<PowerGymContexto>(o => o.UseSqlite($"Data Source={ruta}"));
+            return servicios;
+        }
+
+        public static void CrearBaseDeDatos(this IServiceProvider proveedor)
+        {
+            var fabrica = proveedor.GetRequiredService<IDbContextFactory<PowerGymContexto>>();
+            using var contexto = fabrica.CreateDbContext();
+            contexto.Database.Migrate();   // crea las tablas si no existen
+        }
+
 
     }
 }
