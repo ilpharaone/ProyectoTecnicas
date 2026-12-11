@@ -29,9 +29,11 @@ namespace PowerGym.Web
         {
             services.AddRazorPages();
             services.AddServerSideBlazor();
+            services.AgregarSeguridad();
             services.AgregarPowerGym();
             services.AgregarBaseDeDatos();
             services.AddSingleton<WeatherForecastService>();
+            
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.

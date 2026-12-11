@@ -17,18 +17,20 @@ namespace PowerGym.Controladores
             _servicio = servicio;
         }
 
-        public Persona IniciarSesion(string nombreUsuario)
+        public Persona IniciarSesion(string nombreUsuario,string contrasena)
         {
             // Primera validación: no puede venir vacío.
             if (string.IsNullOrWhiteSpace(nombreUsuario))
                 throw new ArgumentException("Escriba su nombre de usuario.");
-
-            Persona persona = _servicio.Autenticar(nombreUsuario);
+            if (string.IsNullOrEmpty(contrasena))
+                throw new ArgumentException("Escriba su contraseña");
+            Persona persona = _servicio.Autenticar(nombreUsuario,contrasena);
 
             // Segunda validación: tiene que existir.
             if (persona == null)
                 throw new ArgumentException("El usuario no existe.");
-
+            if (!persona.Activo)
+                throw new ArgumentException("Su cuenta esta desactivada.Contacte el administrador");
             return persona;
         }
     }

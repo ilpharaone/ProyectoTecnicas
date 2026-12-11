@@ -1,0 +1,59 @@
+﻿@page "/login"
+@inject ILoginControlador Login
+@inject ServicioSesion Sesion
+@inject ProveedorAutenticacion Proveedor
+@inject NavigationManager Navegador
+
+<div class="col-md-4 offset-md-4 mt-5">
+    <h2>Bienvenido a PowerGym</h2>
+
+    @* Enter dentro del formulario equivale a presionar Ingresar. *@
+    <EditForm Model="@datos" OnSubmit="Ingresar">
+        <div class="form-group">
+            <label>Nombre de usuario</label>
+            <InputText class="form-control" @bind-Value="datos.Usuario" />
+        </div>
+        <div class="form-group">
+            <label>Contraseña</label>
+            <InputText type="password" class="form-control" @bind-Value="datos.Contrasena" />
+        </div>
+
+        @if (!string.IsNullOrEmpty(error))
+        {
+            <div class="alert alert-warning">@error</div>
+        }
+
+        <button type="submit" class="btn btn-primary btn-block">Ingresar</button>
+    </EditForm>
+
+    <p class="mt-3">¿No tiene cuenta? <a href="registro">Crear cuenta</a></p>
+</div>
+
+@code {
+    private readonly Credenciales datos = new Credenciales();
+    private string error;
+
+    private class Credenciales
+    {
+        public string Usuario { get; set; }
+        public string Contrasena { get; set; }
+    }
+
+    private void Ingresar()
+    {
+        try
+        {
+            // La página no valida nada: le pregunta al controlador y muestra su mensaje.
+            Persona persona = Login.IniciarSesion(datos.Usuario, datos.Contrasena);
+
+            Sesion.Iniciar(persona);
+            Proveedor.NotificarCambio();   // avisa a Blazor que ya hay sesión
+            Navegador.NavigateTo("/");
+        }
+        catch (ArgumentException ex)
+        {
+            error = ex.Message;
+        }
+    }
+}
+

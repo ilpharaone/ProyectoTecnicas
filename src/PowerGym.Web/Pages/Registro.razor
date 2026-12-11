@@ -1,0 +1,87 @@
+﻿@page "/registro"
+@inject IRegistroControlador Registro
+
+<div class="col-md-6 offset-md-3 mt-4">
+    <h2>Crear cuenta</h2>
+
+    @if (usuarioCreado != null)
+    {
+        <div class="alert alert-success">
+            Registro exitoso. Su usuario es <strong>@usuarioCreado.NombreUsuario</strong> y su IMC es @usuarioCreado.IMC.
+        </div>
+        <a class="btn btn-primary" href="login">Ir a iniciar sesión</a>
+    }
+    else
+    {
+        <div class="form-group">
+            <label>Nombre completo</label>
+            @* oninput actualiza el valor al escribir; onblur sugiere el usuario al salir del campo. *@
+            <input class="form-control" @bind="nombre" @bind:event="oninput" @onblur="SugerirUsuario" />
+        </div>
+        <div class="form-group">
+            <label>Nombre de usuario</label>
+            <input class="form-control" @bind="usuario" />
+        </div>
+        <div class="form-row">
+            <div class="form-group col-md-4"><label>Edad</label><input class="form-control" @bind="edad" /></div>
+            <div class="form-group col-md-4"><label>Peso (kg)</label><input class="form-control" @bind="peso" /></div>
+            <div class="form-group col-md-4"><label>Estatura (m)</label><input class="form-control" @bind="estatura" /></div>
+        </div>
+        <div class="form-group">
+            <label>Entrenador</label>
+            <select class="form-control" @bind="idEntrenadorTexto">
+                <option value="">-- Seleccione --</option>
+                @foreach (var e in entrenadores)
+                {
+                    <option value="@e.Id">@e.Nombre - @e.Especialidad (@e.Tipo)</option>
+                }
+            </select>
+        </div>
+        <div class="form-row">
+            <div class="form-group col-md-6"><label>Contraseña</label><input type="password" class="form-control" @bind="contrasena" /></div>
+            <div class="form-group col-md-6"><label>Confirmar contraseña</label><input type="password" class="form-control" @bind="confirmacion" /></div>
+        </div>
+
+        @if (!string.IsNullOrEmpty(error))
+        {
+            <div class="alert alert-warning">@error</div>
+        }
+
+        <button class="btn btn-primary" @onclick="Registrar">Registrarse</button>
+        <a class="btn btn-link" href="login">Cancelar</a>
+    }
+</div>
+
+@code {
+    private List<Entrenador> entrenadores = new List<Entrenador>();
+    private string nombre, usuario, edad, peso, estatura, contrasena, confirmacion, idEntrenadorTexto, error;
+    private Usuario usuarioCreado;
+
+    protected override void OnInitialized()
+    {
+        entrenadores = Registro.ObtenerEntrenadores();
+    }
+
+    // Si el usuario está vacío, propone uno (apellido + inicial del nombre).
+    private void SugerirUsuario()
+    {
+        if (string.IsNullOrWhiteSpace(usuario))
+            usuario = Registro.SugerirNombreUsuario(nombre);
+    }
+
+    private void Registrar()
+    {
+        try
+        {
+            int? idEntrenador = int.TryParse(idEntrenadorTexto, out int id) ? id : (int?)null;
+
+            usuarioCreado = Registro.Registrar(nombre, usuario, edad, peso, estatura,
+                                               idEntrenador, contrasena, confirmacion);
+            error = null;
+        }
+        catch (ArgumentException ex)
+        {
+            error = ex.Message;   // mensaje del controlador, del servicio o del modelo
+        }
+    }
+}

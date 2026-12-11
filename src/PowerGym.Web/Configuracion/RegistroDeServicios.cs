@@ -10,6 +10,8 @@ using System.IO;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.EntityFrameworkCore;
 using PowerGym.Nucleo.Datos;
+using Microsoft.AspNetCore.Components.Authorization;
+using PowerGym.Web.Seguridad;
 
 namespace PowerGym.Web.Configuracion
 {
@@ -20,14 +22,17 @@ namespace PowerGym.Web.Configuracion
     {
         public static IServiceCollection AgregarPowerGym(this IServiceCollection servicios)
         {
-            servicios.AddSingleton<IRepositorio<Usuario>, RepositorioUsuarios>();
-            servicios.AddSingleton<IRepositorio<Entrenador>, RepositorioEntrenadores>();
-            servicios.AddSingleton<IRepositorio<Rutina>, RepositorioRutinas>();
-            servicios.AddSingleton<IRepositorio<Visitas>, RepositorioVisitas>();
-            servicios.AddSingleton<IRepositorio<Medicion>, RepositorioMediciones>();
-            servicios.AddSingleton<IRepositorio<ClasesGimnasio>, RepositorioClases>();
-            servicios.AddSingleton<IRepositorio<Insignia>, RepositorioInsignias>();
-            servicios.AddSingleton<IRepositorio<Notificacion>, RepositorioNotificaciones>();
+            // Repositorios de base de datos (reemplazan a los CSV).
+            servicios.AddSingleton<IRepositorio<Usuario>, RepositorioEf<Usuario>>();
+            servicios.AddSingleton<IRepositorio<Entrenador>, RepositorioEf<Entrenador>>();
+            servicios.AddSingleton<IRepositorio<Rutina>, RepositorioRutinasEf>();
+            servicios.AddSingleton<IRepositorio<Visitas>, RepositorioEf<Visitas>>();
+            servicios.AddSingleton<IRepositorio<Medicion>, RepositorioEf<Medicion>>();
+            servicios.AddSingleton<IRepositorio<ClasesGimnasio>, RepositorioEf<ClasesGimnasio>>();
+            servicios.AddSingleton<IRepositorio<Insignia>, RepositorioEf<Insignia>>();
+            servicios.AddSingleton<IRepositorio<Notificacion>, RepositorioEf<Notificacion>>();
+            servicios.AddSingleton<IRepositorio<Persona>, RepositorioEf<Persona>>();
+            servicios.AddSingleton<ServicioContrasenas>();
 
             servicios.AddSingleton<IReglaInsignia, ReglaVisitas>();
             servicios.AddSingleton<IReglaInsignia, ReglaMusculatura>();
@@ -84,12 +89,23 @@ namespace PowerGym.Web.Configuracion
             servicios.AddDbContextFactory<PowerGymContexto>(o => o.UseSqlite($"Data Source={ruta}"));
             return servicios;
         }
+        public static IServiceCollection AgregarSeguridad(this IServiceCollection servicios)
+        {
+            servicios.AddScoped<ServicioSesion>();
+            servicios.AddScoped<ProveedorAutenticacion>();
+            servicios.AddScoped<AuthenticationStateProvider>(p => p.GetRequiredService<ProveedorAutenticacion>());
+            servicios.AddAuthorizationCore();
+            return servicios;
+        }
 
         public static void CrearBaseDeDatos(this IServiceProvider proveedor)
         {
             var fabrica = proveedor.GetRequiredService<IDbContextFactory<PowerGymContexto>>();
-            using var contexto = fabrica.CreateDbContext();
-            contexto.Database.Migrate();   // crea las tablas si no existen
+            using (PowerGymContexto contexto = fabrica.CreateDbContext())
+                contexto.Database.Migrate();                
+
+            ImportadorDatos.ImportarSiEstaVacia(fabrica);
+            InicializadorSeguridad.Inicializar(fabrica, proveedor.GetRequiredService<ServicioContrasena>());
         }
 
 

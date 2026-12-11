@@ -12,6 +12,7 @@ namespace PowerGym.Modelos
 
         private string _nombre;
         private int _edad;
+
         
         protected Persona(int id, string nombreUsuario, string nombre, int edad)
         {
@@ -21,6 +22,10 @@ namespace PowerGym.Modelos
             Edad = edad;
         }
         public int Id { get; set; }
+        public string Hash { get; set; }
+        public bool Activo { get; set; } = true;
+
+        public bool DebeCambiarContrasena { get; set; }
         public string NombreUsuario { get; set; }
 
         public string Nombre

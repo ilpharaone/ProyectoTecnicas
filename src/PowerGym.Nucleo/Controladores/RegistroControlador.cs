@@ -27,7 +27,7 @@ namespace PowerGym.Controladores
         }
 
         public Usuario Registrar(string nombre, string nombreUsuario,
-                                 string edad, string peso, string estatura, int? idEntrenador)
+                                 string edad, string peso, string estatura, int? idEntrenador, string contrasena)
         {
             // TryParse intenta convertir. Devuelve false (sin romper) si no es un número.
             if (!int.TryParse(edad, out int edadNumero))
@@ -38,10 +38,11 @@ namespace PowerGym.Controladores
 
             if (!TryParseDecimal(estatura, out double estaturaNumero))
                 throw new ArgumentException("La estatura debe ser un número en metros (ej. 1.75).");
-
+            if (contrasena != confirmacion)
+                throw new ArgumentException("Las contrasena no coinciden");
             // Los rangos (edad 10-100, peso 1-400...) los valida el modelo.
             return _servicio.Registrar(nombre, nombreUsuario,
-                                       edadNumero, pesoNumero, estaturaNumero,idEntrenador);
+                                       edadNumero, pesoNumero, estaturaNumero,idEntrenador,contrasena);
         }
 
         private static bool TryParseDecimal(string texto, out double valor)

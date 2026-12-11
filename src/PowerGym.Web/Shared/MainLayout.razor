@@ -1,4 +1,7 @@
 @inherits LayoutComponentBase
+@inject ServicioSesion Sesion
+@inject ProveedorAutenticacion Proveedor
+@inject NavigationManager Navegador
 
 <div class="page">
     <div class="sidebar">
@@ -7,7 +10,12 @@
 
     <div class="main">
         <div class="top-row px-4">
-            <a href="https://docs.microsoft.com/aspnet/" target="_blank">About</a>
+            <AuthorizeView>
+                <Authorized>
+                    <span class="mr-3">@Sesion.Persona.Nombre (@Sesion.Rol)</span>
+                    <button class="btn btn-sm btn-outline-secondary" @onclick="CerrarSesion">Cerrar sesión</button>
+                </Authorized>
+            </AuthorizeView>
         </div>
 
         <div class="content px-4">
@@ -15,3 +23,12 @@
         </div>
     </div>
 </div>
+
+@code {
+    private void CerrarSesion()
+    {
+        Sesion.Cerrar();
+        Proveedor.NotificarCambio();
+        Navegador.NavigateTo("login");
+    }
+}

@@ -1,6 +1,7 @@
 @page "/"
+@attribute [Authorize]
+@inject ServicioSesion Sesion
 
-@inject PowerGym.Repositorios.IRepositorio<PowerGym.Modelos.Usuario> Usuarios
-
-<h1>PowerGym v2</h1>
-<p>Usuarios cargados: @Usuarios.ObtenerTodos().Count</p>
+<h1>Hola, @Sesion.Persona.Nombre</h1>
+<p>Entró como <strong>@Sesion.Rol</strong>.</p>
+            } }

@@ -9,6 +9,6 @@ namespace PowerGym.Controladores
 {
     public interface ILoginControlador
     {
-        Persona IniciarSesion(string nombreUsuario);
+        Persona IniciarSesion(string nombreUsuario, string contrasena);
     }
 }
