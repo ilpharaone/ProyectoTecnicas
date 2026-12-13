@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using Microsoft.EntityFrameworkCore;
+using PowerGym.Nucleo.Modelos;
 using PowerGym.Modelos;
 using System.Threading.Tasks;
 
@@ -42,7 +43,8 @@ namespace PowerGym.Nucleo.Datos
                 // Herencia en una sola tabla: la columna Rol dice qué clase es cada fila.
                 p.HasDiscriminator<string>("Rol")
                  .HasValue<Usuario>("Usuario")
-                 .HasValue<Entrenador>("Entrenador");
+                 .HasValue<Entrenador>("Entrenador")
+                 .HasValue<Administrador>("Administrador");
             });
 
             // El enum se guarda como texto legible ("Personal"), no como número.

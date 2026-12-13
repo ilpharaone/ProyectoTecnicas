@@ -23,6 +23,12 @@ namespace PowerGym.Modelos
         public int Id { get; set; }
         public string NombreUsuario { get; set; }
 
+        public string Hash { get; set; }
+
+        public bool Activo { get; set; }
+
+        public bool CambiarContrasena { get; set; }
+
         public string Nombre
         {
             get { return _nombre; }

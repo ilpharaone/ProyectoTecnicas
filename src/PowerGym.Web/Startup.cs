@@ -29,8 +29,10 @@ namespace PowerGym.Web
         {
             services.AddRazorPages();
             services.AddServerSideBlazor();
+            services.AgregarSeguridad();
             services.AgregarPowerGym();
             services.AgregarBaseDeDatos();
+            
             services.AddSingleton<WeatherForecastService>();
         }
 

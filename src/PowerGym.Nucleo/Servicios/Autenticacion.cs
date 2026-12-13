@@ -5,38 +5,36 @@ using System.Text;
 using System.Threading.Tasks;
 using PowerGym.Modelos;
 using PowerGym.Repositorios;
+using PowerGym.Nucleo.Servicios;
 
 namespace PowerGym.Servicios
 {
+    /// <summary>
+    /// Verifica usuario y contraseña de cualquier rol (usuario, entrenador o administrador).
+    /// </summary>
     public class Autenticacion
     {
-        private readonly IRepositorio<Usuario> _usuarios;
-        private readonly IRepositorio<Entrenador> _entrenadores;
+        private readonly IRepositorio<Persona> _personas;
+        private readonly ServicioContrasena _contrasenas;
 
-        public Autenticacion(IRepositorio<Usuario> usuarios,
-                                         IRepositorio<Entrenador> entrenadores)
+        public Autenticacion(IRepositorio<Persona> personas, ServicioContrasena contrasenas)
         {
-            _usuarios = usuarios;
-            _entrenadores = entrenadores;
+            _personas = personas;
+            _contrasenas = contrasenas;
         }
 
-        public Persona Autenticar(string nombreUsuario)
+        // Devuelve la persona si usuario y contraseña coinciden; si no, null.
+        public Persona Autenticar(string nombreUsuario, string contrasena)
         {
-            // Trim() quita espacios de los extremos
             string buscado = nombreUsuario.Trim();
 
-            // FirstOrDefault devuelve el primero que cumpla la condición, o null.
-            // "u => ..." significa: "para cada u, compara su NombreUsuario".
-            // OrdinalIgnoreCase no distingue mayusculas
-            Persona encontrada = _usuarios.ObtenerTodos().FirstOrDefault(
-                u => string.Equals(u.NombreUsuario, buscado, StringComparison.OrdinalIgnoreCase));
+            Persona persona = _personas.ObtenerTodos().FirstOrDefault(
+                p => string.Equals(p.NombreUsuario, buscado, StringComparison.OrdinalIgnoreCase));
 
-            if (encontrada != null)
-                return encontrada;
+            if (persona == null)
+                return null;
 
-            
-            return _entrenadores.ObtenerTodos().FirstOrDefault(
-                e => string.Equals(e.NombreUsuario, buscado, StringComparison.OrdinalIgnoreCase));
+            return _contrasenas.Verificar(contrasena, persona.Hash) ? persona : null;
         }
 
     }

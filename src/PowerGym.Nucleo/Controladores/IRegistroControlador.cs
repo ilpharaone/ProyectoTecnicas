@@ -15,7 +15,7 @@ namespace PowerGym.Controladores
 
         
         Usuario Registrar(string nombre, string nombreUsuario,
-                          string edad, string peso, string estatura,int? idEntrenador);
+                          string edad, string peso, string estatura,int? idEntrenador, string contrasena, string confirmacion);
 
     }
 }

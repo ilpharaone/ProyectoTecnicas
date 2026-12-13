@@ -11,7 +11,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.EntityFrameworkCore;
 using PowerGym.Nucleo.Datos;
 using PowerGym.Nucleo.Repositorios;
-
+using Microsoft.AspNetCore.Components.Authorization;
+using PowerGym.Web.Seguridad;
 namespace PowerGym.Web.Configuracion
 {
     /// <summary>
@@ -29,6 +30,8 @@ namespace PowerGym.Web.Configuracion
             servicios.AddSingleton<IRepositorio<ClasesGimnasio>, RepositorioEf<ClasesGimnasio>>();
             servicios.AddSingleton<IRepositorio<Insignia>, RepositorioEf<Insignia>>();
             servicios.AddSingleton<IRepositorio<Notificacion>, RepositorioEf<Notificacion>>();
+            servicios.AddSingleton<IRepositorio<Persona>, RepositorioEf<Persona>>();
+            
 
             servicios.AddSingleton<IReglaInsignia, ReglaVisitas>();
             servicios.AddSingleton<IReglaInsignia, ReglaMusculatura>();
@@ -36,6 +39,7 @@ namespace PowerGym.Web.Configuracion
             servicios.AddSingleton<IReglaInsignia, ReglaPocasVisitas>();
             servicios.AddSingleton<IReglaInsignia, ReglaSinProgreso>();
             servicios.AddSingleton<IReglaInsignia, ReglaObjetivosIncumplidos>();
+            servicios.AddSingleton<ServicioContrasena>();
 
             servicios.AddSingleton<Autenticacion>();
             servicios.AddSingleton<Registro>();
@@ -85,12 +89,21 @@ namespace PowerGym.Web.Configuracion
             servicios.AddDbContextFactory<PowerGymContexto>(o => o.UseSqlite($"Data Source={ruta}"));
             return servicios;
         }
+        public static IServiceCollection AgregarSeguridad(this IServiceCollection servicios)
+        {
+            servicios.AddScoped<ServicioSesion>();
+            servicios.AddScoped<ProveedorAutenticacion>();
+            servicios.AddScoped<AuthenticationStateProvider>(p => p.GetRequiredService<ProveedorAutenticacion>());
+            servicios.AddAuthorizationCore();
+            return servicios;
+        }
 
         public static void CrearBaseDeDatos(this IServiceProvider proveedor)
         {
             var fabrica = proveedor.GetRequiredService<IDbContextFactory<PowerGymContexto>>();
             using (PowerGymContexto contexto = fabrica.CreateDbContext())
-                contexto.Database.Migrate();                 // crea las tablas si no existen
+                contexto.Database.Migrate();
+            InicializadorSeguridad.Inicializar(fabrica, proveedor.GetRequiredService<ServicioContrasena>());
 
             ImportadorDatos.ImportarSiEstaVacia(fabrica);
         }

@@ -6,6 +6,7 @@ using System.Text;
 using System.Threading.Tasks;
 using PowerGym.Modelos;
 using PowerGym.Repositorios;
+using PowerGym.Nucleo.Servicios;
 
 namespace PowerGym.Servicios
 {
@@ -13,13 +14,18 @@ namespace PowerGym.Servicios
     {
         private readonly IRepositorio<Usuario> _usuarios;
         private readonly IRepositorio<Entrenador> _entrenadores;
-
+        private readonly IRepositorio<Persona> _personas;
+        private readonly ServicioContrasena _contrasenas;
         public Registro(IRepositorio<Usuario> usuarios,
-                                IRepositorio<Entrenador> entrenadores)
+                                IRepositorio<Entrenador> entrenadores, 
+                                IRepositorio<Persona> personas, ServicioContrasena contrasenas)
         {
             _usuarios = usuarios;
             _entrenadores = entrenadores;
+            _personas = personas;
+            _contrasenas = contrasenas;
         }
+
         public List<Entrenador> ObtenerEntrenadores()
         {
             return _entrenadores.ObtenerTodos();
@@ -27,8 +33,8 @@ namespace PowerGym.Servicios
         public bool NombreUsuarioExiste(string nombreUsuario)
         {
             
-            return _usuarios.ObtenerTodos().Any(u => Coincide(u.NombreUsuario, nombreUsuario))
-                || _entrenadores.ObtenerTodos().Any(e => Coincide(e.NombreUsuario, nombreUsuario));
+            return _personas.ObtenerTodos().Any(p => Coincide(p.NombreUsuario, nombreUsuario))
+               
         }
 
         private static bool Coincide(string a, string b)
@@ -80,7 +86,7 @@ namespace PowerGym.Servicios
             }
 
             public Usuario Registrar(string nombre, string nombreUsuario,
-                                 int edad, double peso, double estatura, int? idEntrenador)
+                                 int edad, double peso, double estatura, int? idEntrenador, string contrasena)
             {
                 if (string.IsNullOrWhiteSpace(nombreUsuario))
                     throw new ArgumentException("El nombre de usuario es obligatorio.");
@@ -101,7 +107,11 @@ namespace PowerGym.Servicios
                     throw new ArgumentException("Ese nombre de usuario ya existe, elija otro.");
                 Usuario nuevo = new Usuario(0, usuarioFinal, nombre, edad, peso, estatura);
                 nuevo.IdEntrenador = idEntrenador;
-               
+
+                if (string.IsNullOrEmpty(contrasena) || contrasena.Length < 8)
+                throw new ArgumentException("La contraseña debe tener al menos 8 caracteres.");
+
+            nuevo.Hash = _contrasenas.Hash(contrasena);
                 _usuarios.Agregar(nuevo);
                 return nuevo;
             }
