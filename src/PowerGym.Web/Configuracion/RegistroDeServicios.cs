@@ -10,24 +10,25 @@ using System.IO;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.EntityFrameworkCore;
 using PowerGym.Nucleo.Datos;
+using PowerGym.Nucleo.Repositorios;
 
 namespace PowerGym.Web.Configuracion
 {
     /// <summary>
-    /// Registra en el contenedorde dependencias todas las piezas de PowerGym.
+    /// Registra en el contenedor de dependencias todas las piezas de PowerGym.
     /// </summary>
     public static class RegistroDeServicios
     {
         public static IServiceCollection AgregarPowerGym(this IServiceCollection servicios)
         {
-            servicios.AddSingleton<IRepositorio<Usuario>, RepositorioUsuarios>();
-            servicios.AddSingleton<IRepositorio<Entrenador>, RepositorioEntrenadores>();
-            servicios.AddSingleton<IRepositorio<Rutina>, RepositorioRutinas>();
-            servicios.AddSingleton<IRepositorio<Visitas>, RepositorioVisitas>();
-            servicios.AddSingleton<IRepositorio<Medicion>, RepositorioMediciones>();
-            servicios.AddSingleton<IRepositorio<ClasesGimnasio>, RepositorioClases>();
-            servicios.AddSingleton<IRepositorio<Insignia>, RepositorioInsignias>();
-            servicios.AddSingleton<IRepositorio<Notificacion>, RepositorioNotificaciones>();
+            servicios.AddSingleton<IRepositorio<Usuario>, RepositorioEf<Usuario>>();
+            servicios.AddSingleton<IRepositorio<Entrenador>, RepositorioEf<Entrenador>>();
+            servicios.AddSingleton<IRepositorio<Rutina>, RepositorioRutinasEf>();
+            servicios.AddSingleton<IRepositorio<Visitas>, RepositorioEf<Visitas>>();
+            servicios.AddSingleton<IRepositorio<Medicion>, RepositorioEf<Medicion>>();
+            servicios.AddSingleton<IRepositorio<ClasesGimnasio>, RepositorioEf<ClasesGimnasio>>();
+            servicios.AddSingleton<IRepositorio<Insignia>, RepositorioEf<Insignia>>();
+            servicios.AddSingleton<IRepositorio<Notificacion>, RepositorioEf<Notificacion>>();
 
             servicios.AddSingleton<IReglaInsignia, ReglaVisitas>();
             servicios.AddSingleton<IReglaInsignia, ReglaMusculatura>();
@@ -36,14 +37,14 @@ namespace PowerGym.Web.Configuracion
             servicios.AddSingleton<IReglaInsignia, ReglaSinProgreso>();
             servicios.AddSingleton<IReglaInsignia, ReglaObjetivosIncumplidos>();
 
-            servicios.AddSingleton<ServicioAutenticacion>();
-            servicios.AddSingleton<ServicioRegistro>();
+            servicios.AddSingleton<Autenticacion>();
+            servicios.AddSingleton<Registro>();
             servicios.AddSingleton<ServicioEntrenadores>();
             servicios.AddSingleton<ServicioRutinas>();
             servicios.AddSingleton<ServicioInsignias>();
             servicios.AddSingleton<ServicioNotificaciones>();
             servicios.AddSingleton<ServicioClases>();
-            servicios.AddSingleton<ServicioAumentos>();
+            servicios.AddSingleton<Aumentos>();
             servicios.AddSingleton<ServicioInformacion>();
             servicios.AddSingleton<ServicioEstadisticas>();
 
@@ -51,7 +52,7 @@ namespace PowerGym.Web.Configuracion
             servicios.AddSingleton<IRegistroControlador, RegistroControlador>();
             servicios.AddSingleton<IMisUsuariosControlador, MisUsuariosControlador>();
             servicios.AddSingleton<IRutinasControlador, RutinasControlador>();
-            servicios.AddSingleton<IAumentosControlador, AumentosControlador>();
+            servicios.AddSingleton<IAumentosControlador, AumentoControlador>();
             servicios.AddSingleton<IClasesControlador, ClasesControlador>();
             servicios.AddSingleton<IInsigniasControlador, InsigniasControlador>();
             servicios.AddSingleton<INotificacionesControlador, NotificacionesControlador>();
@@ -88,8 +89,10 @@ namespace PowerGym.Web.Configuracion
         public static void CrearBaseDeDatos(this IServiceProvider proveedor)
         {
             var fabrica = proveedor.GetRequiredService<IDbContextFactory<PowerGymContexto>>();
-            using var contexto = fabrica.CreateDbContext();
-            contexto.Database.Migrate();   // crea las tablas si no existen
+            using (PowerGymContexto contexto = fabrica.CreateDbContext())
+                contexto.Database.Migrate();                 // crea las tablas si no existen
+
+            ImportadorDatos.ImportarSiEstaVacia(fabrica);
         }
 
 

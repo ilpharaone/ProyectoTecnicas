@@ -8,7 +8,7 @@ using PowerGym.Servicios;
 
 namespace PowerGym.Controladores
 {
-    class LoginControlador : ILoginControlador
+    public class LoginControlador : ILoginControlador
     {
         private readonly Autenticacion _servicio;
 

@@ -1,6 +1,32 @@
 @page "/"
-
-@inject PowerGym.Repositorios.IRepositorio<PowerGym.Modelos.Usuario> Usuarios
+@using Microsoft.EntityFrameworkCore
+@using PowerGym.Nucleo.Datos
+@inject IDbContextFactory<PowerGymContexto> Fabrica
 
 <h1>PowerGym v2</h1>
-<p>Usuarios cargados: @Usuarios.ObtenerTodos().Count</p>
+<h4>Registros en la base de datos</h4>
+
+<table class="table table-sm w-auto">
+    @foreach (var fila in conteos)
+    {
+        <tr><td>@fila.Key</td><td>@fila.Value</td></tr>
+    }
+</table>
+
+@code {
+    private readonly Dictionary<string, int> conteos = new Dictionary<string, int>();
+
+    protected override void OnInitialized()
+    {
+        using PowerGymContexto contexto = Fabrica.CreateDbContext();
+        conteos["Entrenadores"] = contexto.Set<Entrenador>().Count();
+        conteos["Usuarios"] = contexto.Set<Usuario>().Count();
+        conteos["Rutinas"] = contexto.Set<Rutina>().Count();
+        conteos["Ejercicios"] = contexto.Set<Rutina>().SelectMany(r => r.Ejercicios).Count();
+        conteos["Visitas"] = contexto.Set<Visitas>().Count();
+        conteos["Mediciones"] = contexto.Set<Medicion>().Count();
+        conteos["Clases"] = contexto.Set<ClasesGimnasio>().Count();
+        conteos["Insignias"] = contexto.Set<Insignia>().Count();
+        conteos["Notificaciones"] = contexto.Set<Notificacion>().Count();
+    }
+}
