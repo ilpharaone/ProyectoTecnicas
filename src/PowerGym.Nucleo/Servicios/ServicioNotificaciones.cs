@@ -11,7 +11,7 @@ namespace PowerGym.Servicios
     public class ServicioNotificaciones
     {
         private const int DiasEntreMediciones = 28;
-        // Visitas en una misma semana para recibir el aviso de descanso.
+
         private const int VisitasParaDescanso = 5;
 
         private readonly IRepositorio<Notificacion> _notificaciones;
@@ -158,11 +158,29 @@ namespace PowerGym.Servicios
             _notificaciones.Agregar(nueva);
         }
 
-        // Lunes de la semana de una fecha. DayOfWeek: domingo = 0 ... sábado = 6.
+
         private static DateTime LunesDe(DateTime fecha)
         {
             int diasDesdeLunes = ((int)fecha.DayOfWeek + 6) % 7;
             return fecha.Date.AddDays(-diasDesdeLunes);
+        }
+
+        public void MarcarComoLeida(int idNotificacion)
+        {
+            Notificacion notificacion = _notificaciones.ObtenerPorId(idNotificacion);
+            if (notificacion == null)
+                throw new KeyNotFoundException("La notificación ya no existe.");
+
+            if (notificacion.Leida)
+                return;   // ya estaba leída: no hay nada que guardar
+
+            notificacion.Leida = true;
+            _notificaciones.Actualizar(notificacion);
+        }
+
+        public int ContarNoLeidas(int idDestinatario, bool esEntrenador)
+        {
+            return ObtenerTimeline(idDestinatario, esEntrenador).Count(n => !n.Leida);
         }
     }
 

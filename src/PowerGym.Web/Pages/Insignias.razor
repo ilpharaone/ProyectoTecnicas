@@ -1,0 +1,37 @@
+﻿@page "/insignias"
+@attribute [Authorize(Roles = "Usuario")]
+@inject ServicioSesion Sesion
+@inject IInsigniasControlador Controlador
+
+<h2>Mis insignias</h2>
+
+<table class="table table-sm">
+    <thead><tr><th>Tipo</th><th>Insignia</th><th>Descripción</th><th>Obtenida</th></tr></thead>
+    <tbody>
+        @foreach (Insignia i in insignias)
+        {
+            @* EsPositiva() responde distinto según la clase hija (polimorfismo). *@
+            <tr class="@(i.EsPositiva() ? "text-success" : "text-danger")">
+                <td>@(i.EsPositiva() ? "Logro" : "Vergüenza")</td>
+                <td><strong>@i.Nombre</strong></td>
+                <td>@i.Descripcion</td>
+                <td>@i.FechaObtenida.ToString("dd/MM/yyyy")</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (insignias.Count == 0)
+{
+    <p class="text-muted">Todavía no tiene insignias.</p>
+}
+
+@code {
+    private List<Insignia> insignias = new List<Insignia>();
+
+    // El controlador evalúa las reglas y devuelve la lista al día.
+    protected override void OnInitialized()
+    {
+        insignias = Controlador.ObtenerInsignias((Usuario)Sesion.Persona);
+    }
+}

@@ -1,4 +1,9 @@
-﻿<div class="top-row pl-4 navbar navbar-dark">
+﻿@implements IDisposable
+@inject ServicioSesion Sesion
+@inject INotificacionesControlador Notificaciones
+@inject AvisoNoLeidas Aviso
+
+<div class="top-row pl-4 navbar navbar-dark">
     <a class="navbar-brand" href="">PowerGym v2</a>
 </div>
 
@@ -17,7 +22,7 @@
         <li class="nav-item px-3"><NavLink class="nav-link" href="mi-informacion">Mi información</NavLink></li>
         <li class="nav-item px-3"><NavLink class="nav-link" href="clases">Clases</NavLink></li>
         <li class="nav-item px-3"><NavLink class="nav-link" href="insignias">Insignias</NavLink></li>
-        <li class="nav-item px-3"><NavLink class="nav-link" href="notificaciones">Notificaciones</NavLink></li>
+        <li class="nav-item px-3"><NavLink class="nav-link" href="notificaciones">@TextoNotificaciones()</NavLink></li>
         <li class="nav-item px-3"><NavLink class="nav-link" href="reportes">Reportes</NavLink></li>
     </AuthorizeView>
 
@@ -25,7 +30,7 @@
         <li class="nav-item px-3"><NavLink class="nav-link" href="mis-usuarios">Mis usuarios</NavLink></li>
         <li class="nav-item px-3"><NavLink class="nav-link" href="rutinas">Rutinas</NavLink></li>
         <li class="nav-item px-3"><NavLink class="nav-link" href="clases">Clases</NavLink></li>
-        <li class="nav-item px-3"><NavLink class="nav-link" href="notificaciones">Notificaciones</NavLink></li>
+        <li class="nav-item px-3"><NavLink class="nav-link" href="notificaciones">@TextoNotificaciones()</NavLink></li>
     </AuthorizeView>
 
     <AuthorizeView Roles="Administrador">
@@ -33,3 +38,20 @@
         <li class="nav-item px-3"><NavLink class="nav-link" href="mantenimiento">Mantenimiento</NavLink></li>
     </AuthorizeView>
 </ul>
+
+@code {
+
+    protected override void OnInitialized() => Aviso.Cambio += Refrescar;
+
+    private void Refrescar() => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Aviso.Cambio -= Refrescar;
+
+    private string TextoNotificaciones()
+    {
+        if (!Sesion.HaIniciado) return "Notificaciones";
+
+        int pendientes = Notificaciones.ContarNoLeidas(Sesion.Persona);
+        return pendientes > 0 ? $"Notificaciones ({pendientes})" : "Notificaciones";
+    }
+}

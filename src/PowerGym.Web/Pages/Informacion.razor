@@ -1,0 +1,130 @@
+﻿@page "/mi-informacion"
+@attribute [Authorize(Roles = "Usuario")]
+@inject ServicioSesion Sesion
+@inject IInformacionControlador Informacion
+@inject IAumentosControlador Aumentos
+
+<h2>Mi información</h2>
+
+@* Pestañas: la activa se guarda en una variable y cada clic la cambia. *@
+<ul class="nav nav-tabs mb-3">
+    @foreach (string titulo in pestanas)
+    {
+<li class="nav-item">
+    <a class="nav-link @(activa == titulo ? "active" : "")" href="#"
+       @onclick="() => activa = titulo" @onclick:preventDefault>@titulo</a>
+</li>}
+</ul>
+
+@if (activa == pestanas[0])
+{
+<table class="table table-sm table-hover">
+    <thead><tr><th>Rutina</th><th>Inicio</th><th>Fin</th><th>Versión</th><th>Estado</th></tr></thead>
+    <tbody>
+        @foreach (Rutina r in rutinas)
+        {
+<tr class="@(rutinaElegida == r ? "table-active" : "")" style="cursor:pointer"
+    @onclick="() => rutinaElegida = r">
+    <td>@r.Nombre</td>
+    <td>@r.FechaInicio.ToString("dd/MM/yyyy")</td>
+    <td>@r.FechaFin.ToString("dd/MM/yyyy")</td>
+    <td>@r.Version</td>
+    <td>@(r.EstaVencida ? "Vencida" : "Vigente")</td>
+</tr>}
+    </tbody>
+</table>
+
+                @if (rutinaElegida == null)
+                {
+<p class="text-muted">Seleccione una rutina para ver sus ejercicios.</p> }
+                else
+                {
+<h5>Ejercicios de @rutinaElegida.Nombre</h5>
+                    <ul>
+                        @foreach (Ejercicio e in rutinaElegida.Ejercicios)
+                        {
+    <li>@e.Nombre: @e.Serie x @e.Repeticiones con @e.Peso kg</li>}
+                    </ul>} }
+                            else if (activa == pestanas[1])
+                            {
+                <table class="table table-sm">
+                    <thead><tr><th>Fecha</th><th>Tipo de visita</th></tr></thead>
+                    <tbody>
+                        @foreach (Visitas v in visitas)
+                        {
+        <tr>
+            <td>@v.Fecha.ToString("dd/MM/yyyy HH:mm")</td>
+            @* IdClase es int?: null significa que entrenó por su cuenta. *@
+            <td>@(v.IdClase == null ? "Entrenamiento libre" : "Clase #" + v.IdClase)</td>
+        </tr>}
+                    </tbody>
+                </table> }
+                            else if (activa == pestanas[2])
+                            {
+                <table class="table table-sm">
+                    <thead><tr><th>Fecha</th><th>Peso (kg)</th><th>% Grasa</th><th>Masa muscular (kg)</th></tr></thead>
+                    <tbody>
+                        @foreach (Medicion m in mediciones)
+                        {
+        <tr>
+            <td>@m.Fecha.ToString("dd/MM/yyyy")</td>
+            <td>@m.Peso</td>
+            <td>@m.PorcentajeGrasa</td>
+            <td>@m.MasaMuscularKg</td>
+        </tr>}
+                    </tbody>
+                </table>
+                                @if (mediciones.Count == 0)
+                                {
+                <p class="text-muted">Todavía no tiene mediciones registradas.</p>} }
+                                            else
+                                            {
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th>Ejercicio</th>
+                                            <th>Rutina</th>
+                                            <th>Fecha</th>
+                                            <th>Series</th>
+                                            <th>Reps</th>
+                                            <th>Peso (kg)</th>
+                                            <th>Δ Series</th>
+                                            <th>Δ Reps</th>
+                                            <th>Δ Peso</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (CambioEjercicio c in aumentos)
+                                        {
+                        <tr>
+                            <td>@c.Ejercicio</td>
+                            <td>@c.Rutina</td>
+                            <td>@c.Fecha.ToString("dd/MM/yyyy")</td>
+                            <td>@c.Series</td>
+                            <td>@c.Repeticiones</td>
+                            <td>@c.PesoKg</td>
+                            <td>@Formato.Signo(c.DiferenciaSeries)</td>
+                            <td>@Formato.Signo(c.DiferenciaRepeticiones)</td>
+                            <td class="@Formato.ClaseDeCambio(c.DiferenciaPeso)">@Formato.Signo(c.DiferenciaPeso)</td>
+                        </tr>}
+                                    </tbody>
+                                </table>}
+
+@code { private readonly string[] pestanas = { "Últimas 5 rutinas", "Visitas", "Mediciones", "Control de aumentos" };
+            private string activa = "Últimas 5 rutinas";
+
+            private List<Rutina> rutinas = new List<Rutina>();
+            private List<Visitas> visitas = new List<Visitas>();
+            private List<Medicion> mediciones = new List<Medicion>();
+            private List<CambioEjercicio> aumentos = new List<CambioEjercicio>();
+            private Rutina rutinaElegida;
+
+            // Carga los cuatro conjuntos una sola vez al abrir la página.
+            protected override void OnInitialized()
+            {
+                var usuario = (Usuario)Sesion.Persona;   // seguro: la página es solo para el rol Usuario
+                rutinas = Informacion.ObtenerUltimasRutinas(usuario);
+                visitas = Informacion.ObtenerVisitas(usuario);
+                mediciones = Informacion.ObtenerMediciones(usuario);
+                aumentos = Aumentos.ObtenerHistorial(usuario);
+            } }

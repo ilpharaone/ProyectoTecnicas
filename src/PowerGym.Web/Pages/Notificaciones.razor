@@ -1,0 +1,88 @@
+﻿@page "/notificaciones"
+@attribute [Authorize(Roles = "Usuario,Entrenador")]
+@inject ServicioSesion Sesion
+@inject INotificacionesControlador Controlador
+@inject AvisoNoLeidas Aviso
+
+<h2>Notificaciones <span class="badge badge-primary">@noLeidas sin leer</span></h2>
+
+@if (noLeidas > 0)
+{
+    <button class="btn btn-sm btn-outline-secondary mb-2" @onclick="MarcarTodas">Marcar todas como leídas</button>
+}
+
+<table class="table table-sm">
+    <thead><tr><th>Fecha</th><th>Tipo</th><th>Mensaje</th><th></th></tr></thead>
+    <tbody>
+        @foreach (Notificacion n in timeline)
+        {
+            <tr class="@(n.Leida ? "text-muted" : "font-weight-bold") @ClaseDelTipo(n)">
+                <td>@n.Fecha.ToString("dd/MM/yyyy HH:mm")</td>
+                <td>@Nombre(n.Tipo)</td>
+                <td>@n.Mensaje</td>
+                <td>
+                    @if (!n.Leida)
+                    {
+                        <button class="btn btn-sm btn-link" @onclick="() => Marcar(n.Id)">Marcar como leída</button>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (timeline.Count == 0)
+{
+    <p class="text-muted">No tiene notificaciones.</p>
+}
+
+@code {
+    private List<Notificacion> timeline = new List<Notificacion>();
+    private int noLeidas;
+
+    protected override void OnInitialized() => Cargar();
+
+    // El timeline solo trae los avisos de esta persona (usuario o entrenador).
+    private void Cargar()
+    {
+        timeline = Controlador.ObtenerTimeline(Sesion.Persona);
+        noLeidas = timeline.Count(n => !n.Leida);
+    }
+
+    private void Marcar(int id)
+    {
+        Controlador.MarcarComoLeida(id);
+        Cargar();
+        Aviso.Avisar();   // actualiza el contador del menú
+    }
+
+    private void MarcarTodas()
+    {
+        foreach (Notificacion n in timeline.Where(n => !n.Leida).ToList())
+            Controlador.MarcarComoLeida(n.Id);
+
+        Cargar();
+        Aviso.Avisar();
+    }
+
+    private static string ClaseDelTipo(Notificacion n)
+    {
+        if (n.Tipo == TipoNotificacion.InsigniaVerguenza) return "text-danger";
+        if (n.Tipo == TipoNotificacion.InsigniaGanada) return "text-success";
+        return string.Empty;
+    }
+
+    private static string Nombre(TipoNotificacion tipo)
+    {
+        switch (tipo)
+        {
+            case TipoNotificacion.InsigniaGanada: return "Insignia ganada";
+            case TipoNotificacion.InsigniaVerguenza: return "Vergüenza";
+            case TipoNotificacion.NuevaRutina: return "Nueva rutina";
+            case TipoNotificacion.Descansa: return "Descanso";
+            case TipoNotificacion.RutinaExpirando: return "Rutina por expirar";
+            case TipoNotificacion.MedicionPronto: return "Medición cercana";
+            default: return tipo.ToString();
+        }
+    }
+}

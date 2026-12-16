@@ -95,6 +95,8 @@ namespace PowerGym.Web.Configuracion
             servicios.AddScoped<ProveedorAutenticacion>();
             servicios.AddScoped<AuthenticationStateProvider>(p => p.GetRequiredService<ProveedorAutenticacion>());
             servicios.AddAuthorizationCore();
+            servicios.AddScoped<AvisoNoLeidas>();
+
             return servicios;
         }
 

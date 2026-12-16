@@ -11,5 +11,7 @@ namespace PowerGym.Controladores
     {
 
         List<Notificacion> ObtenerTimeline(Persona persona);
+        void MarcarComoLeida(int idNotificacion);
+        int ContarNoLeidas(Persona persona);
     }
 }

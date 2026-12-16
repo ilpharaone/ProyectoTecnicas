@@ -1,0 +1,116 @@
+﻿@page "/clases"
+@attribute [Authorize(Roles = "Usuario,Entrenador")]
+@inject ServicioSesion Sesion
+@inject IClasesControlador Controlador
+
+<h2>Clases del gimnasio</h2>
+
+@if (!string.IsNullOrEmpty(mensaje))
+{
+    <div class="alert @(esError ? "alert-warning" : "alert-success")">@mensaje</div>
+}
+
+<table class="table table-sm table-hover">
+    <thead>
+        <tr>
+            <th>Clase</th>
+            <th>Entrenador</th>
+            <th>Horario</th>
+            <th>Duración</th>
+            <th>Cupo</th>
+            <th>Inscripción</th>
+            <th>Estado</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (ClasesGimnasio c in clases)
+        {
+            <tr class="@(idSeleccionada == c.Id ? "table-active" : "")" style="cursor:pointer"
+                @onclick="() => idSeleccionada = c.Id">
+                <td>@c.Nombre</td>
+                <td>@nombresEntrenador[c.IdEntrenador]</td>
+                <td>@c.Horario.ToString("ddd dd/MM HH:mm")</td>
+                @* Polimorfismo: cada clase responde distinto a estas dos preguntas. *@
+                <td>@c.DuracionMinutos() min</td>
+                <td>@c.InscritosActuales/@c.CupoMaximo</td>
+                <td>@(c.RequiereInscripcion() ? "Requerida" : "No requerida")</td>
+                <td>@estados[c.Id]</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (esUsuario)
+{
+    <button class="btn btn-primary" @onclick="Inscribir">Inscribirme</button>
+}
+
+@code {
+    private List<ClasesGimnasio> clases = new List<ClasesGimnasio>();
+    private readonly Dictionary<int, string> estados = new Dictionary<int, string>();
+    private readonly Dictionary<int, string> nombresEntrenador = new Dictionary<int, string>();
+    private int? idSeleccionada;
+    private string mensaje;
+    private bool esError;
+    private bool esUsuario;
+
+    protected override void OnInitialized()
+    {
+        esUsuario = Sesion.Persona is Usuario;
+        Cargar();
+    }
+
+    // Lee las clases y calcula una sola vez el estado y el entrenador de cada una.
+    // Así, al hacer clic en una fila no se vuelve a consultar la base de datos.
+    private void Cargar()
+    {
+        clases = Controlador.ObtenerClases();
+        estados.Clear();
+        nombresEntrenador.Clear();
+
+        foreach (ClasesGimnasio c in clases)
+        {
+            estados[c.Id] = CalcularEstado(c);
+            nombresEntrenador[c.IdEntrenador] = Controlador.ObtenerNombreEntrenador(c.IdEntrenador);
+        }
+    }
+
+    private string CalcularEstado(ClasesGimnasio clase)
+    {
+        if (!clase.RequiereInscripcion()) return "Libre";
+        if (esUsuario && Controlador.EstaInscrito((Usuario)Sesion.Persona, clase)) return "Inscrito";
+        return clase.EstaLlena ? "Llena" : "Disponible";
+    }
+
+    private void Inscribir()
+    {
+        ClasesGimnasio clase = clases.FirstOrDefault(c => c.Id == idSeleccionada);
+        if (clase == null)
+        {
+            Mostrar("Seleccione una clase.", true);
+            return;
+        }
+
+        try
+        {
+            Controlador.Inscribir((Usuario)Sesion.Persona, clase);
+            Mostrar($"Inscripción exitosa en '{clase.Nombre}'. Se registró su visita.", false);
+            Cargar();   // "Actualizar la vista de la clase"
+        }
+        catch (ArgumentException ex)        // sin cupo, repetida o sin inscripción
+        {
+            Mostrar(ex.Message, true);
+        }
+        catch (KeyNotFoundException ex)     // la clase ya no existe
+        {
+            Mostrar(ex.Message, true);
+            Cargar();
+        }
+    }
+
+    private void Mostrar(string texto, bool error)
+    {
+        mensaje = texto;
+        esError = error;
+    }
+}

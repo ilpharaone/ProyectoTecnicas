@@ -25,5 +25,17 @@ namespace PowerGym.Controladores
             // El servicio necesita saber el rol porque los ids se repiten entre roles.
             return _servicio.ObtenerTimeline(persona.Id, persona is Entrenador);
         }
+        public void MarcarComoLeida(int idNotificacion)
+        {
+            _servicio.MarcarComoLeida(idNotificacion);
+        }
+
+        public int ContarNoLeidas(Persona persona)
+        {
+            if (persona == null)
+                throw new ArgumentNullException(nameof(persona));
+
+            return _servicio.ContarNoLeidas(persona.Id, persona is Entrenador);
+        }
     }
 }
