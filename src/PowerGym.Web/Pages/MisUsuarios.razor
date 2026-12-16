@@ -1,0 +1,58 @@
+﻿@page "/mis-usuarios"
+@attribute [Authorize(Roles = "Entrenador")]
+@inject ServicioSesion Sesion
+@inject IMisUsuariosControlador Controlador
+
+<h2>Mis usuarios</h2>
+<p class="lead">@entrenador.Nombre - @TipoEntrenadorTexto() - @usuarios.Count usuarios</p>
+
+<table class="table table-sm table-hover">
+    <thead><tr><th>Nombre</th><th>Usuario</th><th>Edad</th><th>Peso (kg)</th><th>IMC</th></tr></thead>
+    <tbody>
+        @foreach (Usuario u in usuarios)
+        {
+            <tr class="@(elegido == u ? "table-active" : "")" style="cursor:pointer" @onclick="() => elegido = u">
+                <td>@u.Nombre</td>
+                <td>@u.NombreUsuario</td>
+                <td>@u.Edad</td>
+                <td>@u.Peso</td>
+                <td>@u.IMC</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (elegido == null)
+{
+    <p class="text-muted">Seleccione un usuario para ver su detalle.</p>
+}
+else
+{
+    <div class="card">
+        <div class="card-body">
+            <h5 class="card-title">@elegido.Nombre</h5>
+            <p class="card-text">
+                Usuario: @elegido.NombreUsuario &nbsp; Edad: @elegido.Edad<br />
+                Peso: @elegido.Peso kg &nbsp; Estatura: @elegido.Estatura m &nbsp; IMC: @elegido.IMC
+            </p>
+        </div>
+    </div>
+}
+
+@code {
+    private Entrenador entrenador;
+    private List<Usuario> usuarios = new List<Usuario>();
+    private Usuario elegido;
+
+    protected override void OnInitialized()
+    {
+        entrenador = (Entrenador)Sesion.Persona;
+        usuarios = Controlador.ObtenerUsuarios(entrenador);
+    }
+
+    
+    private string TipoEntrenadorTexto()
+    {
+        return entrenador.Tipo == TipoEntrenador.Personal ? "Entrenador personal" : "Entrenador del gimnasio";
+    }
+}

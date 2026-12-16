@@ -1,0 +1,117 @@
+﻿@page "/reportes"
+@attribute [Authorize(Roles = "Usuario")]
+@inject ServicioSesion Sesion
+@inject IEstadisticasControlador Estadisticas
+
+<h2>Reportes</h2>
+
+<div class="form-inline mb-3">
+    <label class="mr-2">Desde</label>
+
+    <input type="date" class="form-control mr-3" @bind="desde" />
+    <label class="mr-2">Hasta</label>
+    <input type="date" class="form-control mr-3" @bind="hasta" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+    <button class="btn btn-primary" @onclick="Consultar">Consultar</button>
+</div>
+
+@if (!string.IsNullOrEmpty(error))
+{
+    <div class="alert alert-warning">@error</div>
+}
+
+<ul class="nav nav-tabs mb-3">
+    @foreach (string titulo in pestanas)
+    {
+        <li class="nav-item">
+            <a class="nav-link @(activa == titulo ? "active" : "")" href="#"
+               @onclick="() => activa = titulo" @onclick:preventDefault>@titulo</a>
+        </li>
+    }
+</ul>
+
+@if (activa == pestanas[0])
+{
+    <table class="table table-sm">
+        <thead><tr><th>Ejercicio</th><th>Peso inicial (kg)</th><th>Peso final (kg)</th><th>Aumento (kg)</th></tr></thead>
+        <tbody>
+            @foreach (AumentoEjercicio a in aumentos)
+            {
+                <tr>
+                    <td>@a.Ejercicio</td>
+                    <td>@a.PesoInicial</td>
+                    <td>@a.PesoFinal</td>
+                    <td class="@Formato.ClaseDeCambio(a.Aumento)">@Formato.Signo(a.Aumento)</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @if (aumentos.Count == 0)
+    {
+        <p class="text-muted">No hay ejercicios con al menos dos registros en este rango.</p>
+    }
+}
+else if (activa == pestanas[1])
+{
+    @if (resumen == null)
+    {
+        <p class="text-muted">Se necesitan al menos 2 mediciones dentro del rango para calcular mejoras.</p>
+    }
+    else
+    {
+        <p>
+            Entre el <strong>@resumen.FechaInicial.ToString("dd/MM/yyyy")</strong> y el
+            <strong>@resumen.FechaFinal.ToString("dd/MM/yyyy")</strong>:
+        </p>
+        <ul>
+            <li>Peso corporal: @Formato.Signo(resumen.CambioPeso) kg</li>
+            <li>Grasa corporal: @Formato.Signo(resumen.CambioGrasa) puntos (bajar es mejorar)</li>
+            <li>Masa muscular: @Formato.Signo(resumen.CambioMasaMuscular) kg (subir es mejorar)</li>
+        </ul>
+    }
+}
+else if (activa == pestanas[2])
+{
+    <TablaRanking Filas="visitantes" IdActual="@IdUsuario" />
+}
+else
+{
+    <TablaRanking Filas="ausentes" IdActual="@IdUsuario" />
+}
+
+@code {
+    private readonly string[] pestanas =
+        { "Aumento de pesos", "Mejoras en objetivos", "Top 10 visitantes", "Top 10 ausentes" };
+    private string activa = "Aumento de pesos";
+
+    
+    private DateTime desde = DateTime.Today.AddMonths(-6);
+    private DateTime hasta = DateTime.Today;
+    private string error;
+
+    private List<AumentoEjercicio> aumentos = new List<AumentoEjercicio>();
+    private ResumenMediciones resumen;
+    private List<PosicionRanking> visitantes = new List<PosicionRanking>();
+    private List<PosicionRanking> ausentes = new List<PosicionRanking>();
+
+    private int IdUsuario => Sesion.Persona.Id;
+
+    // Los reportes se calculan al abrir la página y cada vez que se presiona Consultar.
+    protected override void OnInitialized() => Consultar();
+
+    private void Consultar()
+    {
+        try
+        {
+            var usuario = (Usuario)Sesion.Persona;
+            aumentos = Estadisticas.ObtenerAumentos(usuario, desde, hasta);
+            resumen = Estadisticas.ObtenerResumenMediciones(usuario, desde, hasta);
+            visitantes = Estadisticas.ObtenerTopVisitantes(desde, hasta);
+            ausentes = Estadisticas.ObtenerTopAusentes(desde, hasta);
+            error = null;
+        }
+        catch (ArgumentException ex)
+        {
+            error = ex.Message;   // fechas inválidas: el mensaje lo escribió el controlador
+        }
+    }
+}

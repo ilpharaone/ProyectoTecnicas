@@ -1,0 +1,256 @@
+﻿@page "/rutinas"
+@attribute [Authorize(Roles = "Entrenador")]
+@inject ServicioSesion Sesion
+@inject IRutinasControlador Controlador
+@inject IJSRuntime JS
+
+<h2>Rutinas</h2>
+
+@if (!string.IsNullOrEmpty(mensaje))
+{
+    <div class="alert @(esError ? "alert-warning" : "alert-success")">@mensaje</div>
+}
+
+@if (!editando)
+{
+ 
+    <div class="form-inline mb-3">
+        <label class="mr-2">Usuario</label>
+        <select class="form-control mr-3" value="@idUsuario" @onchange="CambiarUsuario">
+            @foreach (Usuario u in usuarios)
+            {
+                <option value="@u.Id">@u.Nombre</option>
+            }
+        </select>
+        <button class="btn btn-primary" @onclick="Nueva">Nueva</button>
+    </div>
+
+    <table class="table table-sm table-hover">
+        <thead><tr><th>Rutina</th><th>Inicio</th><th>Fin</th><th>Versión</th><th>Ejercicios</th><th>Estado</th><th></th></tr></thead>
+        <tbody>
+            @foreach (Rutina r in rutinas)
+            {
+                <tr>
+                    <td>@r.Nombre</td>
+                    <td>@r.FechaInicio.ToString("dd/MM/yyyy")</td>
+                    <td>@r.FechaFin.ToString("dd/MM/yyyy")</td>
+                    <td>@r.Version</td>
+                    <td>@r.Ejercicios.Count</td>
+                    <td>@(r.EstaVencida ? "Vencida" : "Vigente")</td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary" @onclick="() => Editar(r)">Editar</button>
+                        <button class="btn btn-sm btn-outline-danger" @onclick="() => Eliminar(r)">Eliminar</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    
+    <h4>@(enEdicion == null ? "Nueva rutina" : "Editar rutina")</h4>
+
+    <div class="form-group">
+        <label>Nombre de la rutina</label>
+        <input class="form-control" @bind="nombre" />
+    </div>
+    <div class="form-row">
+        <div class="form-group col-md-6"><label>Fecha de inicio</label><input type="date" class="form-control" @bind="inicio" /></div>
+        <div class="form-group col-md-6"><label>Fecha de fin (vigencia)</label><input type="date" class="form-control" @bind="fin" /></div>
+    </div>
+
+    <hr />
+    <h5>Ejercicios</h5>
+
+    <div class="form-group">
+        <label>Ejercicio</label>
+       
+        <input list="listaEjercicios" class="form-control" value="@ejNombre" @onchange="AlCambiarEjercicio" />
+        <datalist id="listaEjercicios">
+            @foreach (string n in nombresEjercicios)
+            {
+                <option value="@n"></option>
+            }
+        </datalist>
+    </div>
+    <div class="form-row">
+        <div class="form-group col-md-4"><label>Series</label><input class="form-control" @bind="ejSeries" /></div>
+        <div class="form-group col-md-4"><label>Repeticiones</label><input class="form-control" @bind="ejReps" /></div>
+        <div class="form-group col-md-4"><label>Peso (kg)</label><input class="form-control" @bind="ejPeso" /></div>
+    </div>
+ 
+    <p class="text-muted small">Peso en kg. Escriba 0 si el ejercicio es con el propio cuerpo.</p>
+
+    @if (!string.IsNullOrEmpty(errorEjercicio))
+    {
+        <div class="alert alert-warning">@errorEjercicio</div>
+    }
+    <button class="btn btn-outline-primary mb-3" @onclick="AgregarEjercicio">Agregar ejercicio</button>
+
+    <ul class="list-group mb-3">
+        @for (int i = 0; i < ejercicios.Count; i++)
+        {
+            int posicion = i;   
+            <li class="list-group-item d-flex justify-content-between">
+                <span>@ejercicios[i].Nombre - @ejercicios[i].Serie x @ejercicios[i].Repeticiones - @ejercicios[i].Peso kg</span>
+                <button class="btn btn-sm btn-link text-danger" @onclick="() => ejercicios.RemoveAt(posicion)">Quitar</button>
+            </li>
+        }
+    </ul>
+
+    @if (!string.IsNullOrEmpty(errorFormulario))
+    {
+        <div class="alert alert-warning">@errorFormulario</div>
+    }
+    <button class="btn btn-primary" @onclick="Guardar">Guardar</button>
+    <button class="btn btn-link" @onclick="Cancelar">Cancelar</button>
+}
+
+@code {
+    private Entrenador entrenador;
+    private List<Usuario> usuarios = new List<Usuario>();
+    private List<Rutina> rutinas = new List<Rutina>();
+    private List<string> nombresEjercicios = new List<string>();
+    private int idUsuario;
+
+    private string mensaje;
+    private bool esError;
+
+   
+    private bool editando;
+    private Rutina enEdicion;
+    private string nombre, errorFormulario, errorEjercicio;
+    private DateTime inicio = DateTime.Today;
+    private DateTime fin = DateTime.Today.AddDays(28);
+    private List<Ejercicio> ejercicios = new List<Ejercicio>();
+    private string ejNombre, ejSeries, ejReps, ejPeso;
+
+    protected override void OnInitialized()
+    {
+        entrenador = (Entrenador)Sesion.Persona;
+        usuarios = Controlador.ObtenerUsuarios(entrenador);
+        nombresEjercicios = Controlador.ObtenerNombresEjercicios();
+
+        if (usuarios.Count > 0)
+        {
+            idUsuario = usuarios[0].Id;
+            CargarRutinas();
+        }
+    }
+
+    private void CargarRutinas() => rutinas = Controlador.ObtenerRutinas(idUsuario);
+
+    private void CambiarUsuario(ChangeEventArgs e)
+    {
+        idUsuario = int.Parse(e.Value.ToString());
+        CargarRutinas();
+        mensaje = null;
+    }
+
+    private void Nueva()
+    {
+        if (usuarios.Count == 0) { Mostrar("No tiene usuarios asignados.", true); return; }
+        AbrirFormulario(null, "", DateTime.Today, DateTime.Today.AddDays(28), new List<Ejercicio>());
+    }
+
+    private void Editar(Rutina rutina)
+    {
+       
+        AbrirFormulario(rutina, rutina.Nombre, rutina.FechaInicio, rutina.FechaFin,
+                        new List<Ejercicio>(rutina.Ejercicios));
+    }
+
+    private void AbrirFormulario(Rutina rutina, string nombreInicial, DateTime desde,
+                                 DateTime hasta, List<Ejercicio> lista)
+    {
+        enEdicion = rutina;
+        nombre = nombreInicial;
+        inicio = desde;
+        fin = hasta;
+        ejercicios = lista;
+        ejNombre = ejSeries = ejReps = ejPeso = null;
+        errorFormulario = errorEjercicio = mensaje = null;
+        editando = true;
+    }
+
+   
+    private void AlCambiarEjercicio(ChangeEventArgs e)
+    {
+        ejNombre = e.Value?.ToString();
+        if (Controlador.EsDePesoCorporal(ejNombre))
+            ejPeso = "0";
+    }
+
+    private void AgregarEjercicio()
+    {
+        try
+        {
+           
+            ejercicios.Add(Controlador.CrearEjercicio(ejNombre, ejSeries, ejReps, ejPeso));
+            ejNombre = ejSeries = ejReps = ejPeso = null;
+            errorEjercicio = null;
+        }
+        catch (ArgumentException ex)
+        {
+            errorEjercicio = ex.Message;
+        }
+    }
+
+    private void Guardar()
+    {
+        try
+        {
+            if (enEdicion == null)
+            {
+                Controlador.Crear(entrenador, idUsuario, nombre, inicio, fin, ejercicios);
+                Mostrar("Rutina creada. El usuario recibió una notificación.", false);
+            }
+            else
+            {
+                Controlador.Editar(enEdicion.Id, nombre, inicio, fin, ejercicios);
+                Mostrar("Rutina actualizada.", false);
+            }
+
+            editando = false;
+            CargarRutinas();   
+        }
+        catch (ArgumentException ex)
+        {
+            errorFormulario = ex.Message;
+        }
+        catch (KeyNotFoundException ex)  
+        {
+            Mostrar(ex.Message, true);
+            editando = false;
+            CargarRutinas();
+        }
+    }
+
+    private void Cancelar() => editando = false;
+
+    
+    private async Task Eliminar(Rutina rutina)
+    {
+        bool confirmado = await JS.InvokeAsync<bool>("confirm", $"¿Eliminar la rutina '{rutina.Nombre}'?");
+        if (!confirmado)
+            return;
+
+        try
+        {
+            Controlador.Eliminar(rutina.Id);
+            Mostrar("Rutina eliminada.", false);
+        }
+        catch (KeyNotFoundException ex)
+        {
+            Mostrar(ex.Message, true);
+        }
+        CargarRutinas();
+    }
+
+    private void Mostrar(string texto, bool error)
+    {
+        mensaje = texto;
+        esError = error;
+    }
+}

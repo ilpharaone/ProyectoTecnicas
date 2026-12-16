@@ -1,0 +1,20 @@
+﻿<table class="table table-sm">
+    <thead><tr><th>Posición</th><th>Usuario</th><th>Visitas</th></tr></thead>
+    <tbody>
+        @foreach (PosicionRanking p in Filas)
+        {
+        
+            <tr class="@(p.IdUsuario == IdActual ? "table-warning font-weight-bold" : "")">
+                <td>@p.Posicion</td>
+                <td>@p.Nombre</td>
+                <td>@p.Visitas</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    
+    [Parameter] public List<PosicionRanking> Filas { get; set; }
+    [Parameter] public int IdActual { get; set; }
+}
