@@ -69,22 +69,22 @@ namespace PowerGym.Servicios
         // Un solo método para los dos rankings: solo cambia el orden.
         private List<Ranking> CalcularRanking(DateTime desde, DateTime hasta, bool masVisitas)
         {
-            // Clave = id del usuario, valor = visitas dentro del rango.
+            
             Dictionary<int, int> conteo = _visitas.ObtenerTodos()
                 .Where(v => v.Fecha.Date >= desde.Date && v.Fecha.Date <= hasta.Date)
                 .GroupBy(v => v.IdUsuario)
                 .ToDictionary(grupo => grupo.Key, grupo => grupo.Count());
 
-            // Se incluyen TODOS los usuarios: quien no fue ni una vez cuenta 0.
-            var filas = _usuarios.ObtenerTodos()
+           
+            var filas = _usuarios.ObtenerTodos().Where(u=>u.Activo)
                 .Select(u => new { Usuario = u, Total = conteo.TryGetValue(u.Id, out int t) ? t : 0 });
 
-            // El desempate es por id para que el resultado siempre sea el mismo.
+
             var ordenadas = masVisitas
                 ? filas.OrderByDescending(f => f.Total).ThenBy(f => f.Usuario.Id)
                 : filas.OrderBy(f => f.Total).ThenBy(f => f.Usuario.Id);
 
-            // Select con índice: "i" es la posición (0, 1, 2...), por eso i + 1.
+            
             return ordenadas.Take(10)
                 .Select((f, i) => new Ranking(i + 1, f.Usuario.Id, f.Usuario.Nombre, f.Total))
                 .ToList();

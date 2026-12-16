@@ -1,0 +1,95 @@
+﻿@page "/mantenimiento"
+@attribute [Authorize(Roles = "Administrador")]
+@inject ServicioSesion Sesion
+@inject IMantenimientoControlador Controlador
+@inject IJSRuntime JS
+
+<h2>Mantenimiento de usuarios</h2>
+
+@if (!string.IsNullOrEmpty(temporal))
+{
+    <div class="alert alert-info">
+        Contraseña temporal de <strong>@nombreTemporal</strong>: <code>@temporal</code><br />
+        Se muestra una sola vez. La persona deberá cambiarla al iniciar sesión.
+    </div>
+}
+@if (!string.IsNullOrEmpty(error))
+{
+    <div class="alert alert-warning">@error</div>
+}
+
+<input class="form-control mb-3" placeholder="Buscar por nombre o usuario" value="@filtro" @oninput="Filtrar" />
+
+<table class="table table-sm">
+    <thead><tr><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Estado</th><th></th></tr></thead>
+    <tbody>
+        @foreach (Persona p in personas)
+        {
+            <tr class="@(p.Activo ? "" : "text-muted")">
+                <td>@p.Nombre</td>
+                <td>@p.NombreUsuario</td>
+                <td>@(p is Administrador ? "Administrador" : p is Entrenador ? "Entrenador" : "Usuario")</td>
+                <td>@(p.Activo ? "Activo" : "Desactivado")</td>
+                <td>
+                    <button class="btn btn-sm btn-outline-primary" @onclick="() => Restablecer(p)">Restablecer contraseña</button>
+                    <button class="btn btn-sm @(p.Activo ? "btn-outline-danger" : "btn-outline-success")"
+                            @onclick="() => CambiarEstado(p)">
+                        @(p.Activo ? "Desactivar" : "Activar")
+                    </button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    private List<Persona> personas = new List<Persona>();
+    private string filtro = "";
+    private string temporal, nombreTemporal, error;
+
+    protected override void OnInitialized() => Cargar();
+
+    private void Cargar() => personas = Controlador.Buscar(filtro);
+
+    private void Filtrar(ChangeEventArgs e) { filtro = e.Value?.ToString(); Cargar(); }
+
+    private async Task Restablecer(Persona persona)
+    {
+        if (!await JS.InvokeAsync<bool>("confirm", $"¿Restablecer la contraseña de {persona.Nombre}?"))
+            return;
+
+        Ejecutar(() =>
+        {
+            temporal = Controlador.RestablecerContrasena(persona.Id);
+            nombreTemporal = persona.Nombre;
+        });
+    }
+
+    private async Task CambiarEstado(Persona persona)
+    {
+        string accion = persona.Activo ? "desactivar" : "activar";
+        if (!await JS.InvokeAsync<bool>("confirm", $"¿Quiere {accion} a {persona.Nombre}?"))
+            return;
+
+        Ejecutar(() =>
+        {
+            Controlador.CambiarEstado(persona.Id, !persona.Activo, Sesion.Persona);
+            temporal = null;
+            Cargar();
+        });
+    }
+
+    // Ejecuta una acción mostrando el mensaje si el servicio rechaza algo.
+    private void Ejecutar(Action accion)
+    {
+        try
+        {
+            error = null;
+            accion();
+        }
+        catch (Exception ex) when (ex is ArgumentException || ex is KeyNotFoundException)
+        {
+            error = ex.Message;
+        }
+    }
+}

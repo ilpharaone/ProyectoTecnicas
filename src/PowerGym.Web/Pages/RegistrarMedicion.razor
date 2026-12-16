@@ -1,0 +1,60 @@
+﻿@page "/registrar-medicion"
+@attribute [Authorize(Roles = "Entrenador")]
+@inject ServicioSesion Sesion
+@inject IMisUsuariosControlador MisUsuarios
+@inject IMedicionesControlador Mediciones
+
+<h2>Registrar medición</h2>
+
+@if (!string.IsNullOrEmpty(mensaje))
+{
+    <div class="alert @(esError ? "alert-warning" : "alert-success")">@mensaje</div>
+}
+
+<div class="form-group">
+    <label>Usuario</label>
+    <select class="form-control" @bind="idUsuario">
+        @foreach (Usuario u in usuarios)
+        {
+            <option value="@u.Id">@u.Nombre</option>
+        }
+    </select>
+</div>
+<div class="form-group"><label>Fecha</label><input type="date" class="form-control" @bind="fecha" /></div>
+<div class="form-row">
+    <div class="form-group col-md-4"><label>Peso (kg)</label><input class="form-control" @bind="peso" /></div>
+    <div class="form-group col-md-4"><label>% de grasa</label><input class="form-control" @bind="grasa" /></div>
+    <div class="form-group col-md-4"><label>Masa muscular (kg)</label><input class="form-control" @bind="masa" /></div>
+</div>
+<button class="btn btn-primary" @onclick="Guardar">Guardar medición</button>
+
+@code {
+    private List<Usuario> usuarios = new List<Usuario>();
+    private int idUsuario;
+    private DateTime fecha = DateTime.Today;
+    private string peso, grasa, masa, mensaje;
+    private bool esError;
+
+    protected override void OnInitialized()
+    {
+        usuarios = MisUsuarios.ObtenerUsuarios((Entrenador)Sesion.Persona);
+        if (usuarios.Count > 0)
+            idUsuario = usuarios[0].Id;
+    }
+
+    private void Guardar()
+    {
+        try
+        {
+            Mediciones.Registrar(idUsuario, fecha, peso, grasa, masa);
+            mensaje = "Medición registrada.";
+            esError = false;
+            peso = grasa = masa = null;
+        }
+        catch (Exception ex) when (ex is ArgumentException || ex is KeyNotFoundException)
+        {
+            mensaje = ex.Message;
+            esError = true;
+        }
+    }
+}

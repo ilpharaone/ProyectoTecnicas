@@ -1,0 +1,39 @@
+﻿@page "/cambiar-contrasena"
+@attribute [Authorize]
+@inject ServicioSesion Sesion
+@inject ProveedorAutenticacion Proveedor
+@inject IMantenimientoControlador Controlador
+@inject NavigationManager Navegador
+
+<div class="col-md-4 offset-md-4 mt-5">
+    <h2>Cambiar contraseña</h2>
+    <p>Debe elegir una contraseña nueva para continuar.</p>
+
+    <div class="form-group"><label>Nueva contraseña</label><input type="password" class="form-control" @bind="nueva" /></div>
+    <div class="form-group"><label>Confirmar</label><input type="password" class="form-control" @bind="confirmacion" /></div>
+
+    @if (!string.IsNullOrEmpty(error))
+    {
+        <div class="alert alert-warning">@error</div>
+    }
+    <button class="btn btn-primary" @onclick="Guardar">Guardar</button>
+</div>
+
+@code {
+    private string nueva, confirmacion, error;
+
+    private void Guardar()
+    {
+        try
+        {
+            Persona actualizada = Controlador.CambiarContrasena(Sesion.Persona, nueva, confirmacion);
+            Sesion.Iniciar(actualizada);
+            Proveedor.NotificarCambio();
+            Navegador.NavigateTo("/");
+        }
+        catch (ArgumentException ex)
+        {
+            error = ex.Message;
+        }
+    }
+}

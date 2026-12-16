@@ -8,7 +8,7 @@
 <div class="col-md-4 offset-md-4 mt-5">
     <h2>Bienvenido a PowerGym</h2>
 
-    @* Enter dentro del formulario equivale a presionar Ingresar. *@
+
     <EditForm Model="@datos" OnSubmit="Ingresar">
         <div class="form-group">
             <label>Nombre de usuario</label>
@@ -44,12 +44,12 @@
     {
         try
         {
-            // La página no valida nada: le pregunta al controlador y muestra su mensaje.
+
             Persona persona = Login.IniciarSesion(datos.Usuario, datos.Contrasena);
 
             Sesion.Iniciar(persona);
-            Proveedor.NotificarCambio();   // avisa a Blazor que ya hay sesión
-            Navegador.NavigateTo("/");
+            Proveedor.NotificarCambio();
+            Navegador.NavigateTo(persona.CambiarContrasena ? "cambiar-contrasena" : "/");
         }
         catch (ArgumentException ex)
         {

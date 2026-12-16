@@ -41,7 +41,7 @@ namespace PowerGym.Web.Configuracion
             servicios.AddSingleton<IReglaInsignia, ReglaPocasVisitas>();
             servicios.AddSingleton<IReglaInsignia, ReglaSinProgreso>();
             servicios.AddSingleton<IReglaInsignia, ReglaObjetivosIncumplidos>();
-            servicios.AddSingleton<ServicioContrasena>();
+            
 
             servicios.AddSingleton<Autenticacion>();
             servicios.AddSingleton<Registro>();
@@ -56,6 +56,8 @@ namespace PowerGym.Web.Configuracion
             servicios.AddSingleton<ServicioConfiguracion>();
             servicios.AddSingleton<ServicioPagos>();
             servicios.AddSingleton<ServicioFacturacion>();
+            servicios.AddSingleton<ServicioContrasena>();
+            servicios.AddSingleton<ServicioMantenimiento>();
 
             servicios.AddSingleton<ILoginControlador, LoginControlador>();
             servicios.AddSingleton<IRegistroControlador, RegistroControlador>();
@@ -68,6 +70,7 @@ namespace PowerGym.Web.Configuracion
             servicios.AddSingleton<IInformacionControlador, InformacionControlador>();
             servicios.AddSingleton<IEstadisticasControlador, EstadisticasControlador>();
             servicios.AddSingleton<IPagosControlador, PagosControlador>();
+            servicios.AddSingleton<IMantenimientoControlador, MantenimientoControlador>();
             return servicios;
         }
 

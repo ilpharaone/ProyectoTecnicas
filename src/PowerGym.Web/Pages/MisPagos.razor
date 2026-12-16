@@ -1,0 +1,32 @@
+﻿@page "/mis-pagos"
+@attribute [Authorize(Roles = "Usuario")]
+@inject ServicioSesion Sesion
+@inject IPagosControlador Controlador
+
+<h2>Mis pagos</h2>
+
+<table class="table table-sm">
+    <thead><tr><th>Mes</th><th>Monto</th><th>Vence</th><th>Estado</th><th></th></tr></thead>
+    <tbody>
+        @foreach (Pago p in pagos)
+        {
+            <tr>
+                <td>@p.Periodo</td>
+                <td>@p.Monto.ToString("N0")</td>
+                <td>@p.FechaVencimiento.ToString("dd/MM/yyyy")</td>
+                <td class="@(p.Estado == EstadoPago.Vencido ? "text-danger" : p.Estado == EstadoPago.Pagado ? "text-success" : "")">@p.Estado</td>
+                <td>@if (p.Estado == EstadoPago.Pagado)
+                {<a href="factura/@p.Id">Ver factura</a>}</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    private List<Pago> pagos = new List<Pago>();
+
+    protected override void OnInitialized()
+    {
+        pagos = Controlador.ObtenerPagosDeUsuario((Usuario)Sesion.Persona);
+    }
+}

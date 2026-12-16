@@ -33,7 +33,7 @@ namespace PowerGym.Servicios
             _reglas = reglas.ToList();
         }
 
-        // Evalúa a todos los usuarios. Se llama al abrir el programa.
+        
         public void EvaluarTodos()
         {
             Dictionary<int, int> conteo = ContarVisitas();
@@ -44,7 +44,7 @@ namespace PowerGym.Servicios
                 EvaluarUsuario(usuario.Id, conteo, top, mediciones);
         }
 
-        // Evalúa solo a un usuario (por ejemplo, al abrir su ventana de insignias).
+        
         
         public void EvaluarUsuario(int idUsuario)
         {
@@ -72,7 +72,7 @@ namespace PowerGym.Servicios
         // Los 10 usuarios con menos visitas. El desempate es por id (siempre el mismo resultado).
         private HashSet<int> ObtenerTopMenosVisitas(Dictionary<int, int> conteo)
         {
-            return _usuarios.ObtenerTodos()
+            return _usuarios.ObtenerTodos().Where(u=>u.Activo)
                             .OrderBy(u => conteo.TryGetValue(u.Id, out int total) ? total : 0)
                             .ThenBy(u => u.Id)
                             .Take(10)
