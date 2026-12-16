@@ -42,7 +42,7 @@
 
     protected override void OnInitialized() => Cargar();
 
-    // El timeline solo trae los avisos de esta persona (usuario o entrenador).
+
     private void Cargar()
     {
         timeline = Controlador.ObtenerTimeline(Sesion.Persona);
@@ -82,6 +82,7 @@
             case TipoNotificacion.Descansa: return "Descanso";
             case TipoNotificacion.RutinaExpirando: return "Rutina por expirar";
             case TipoNotificacion.MedicionPronto: return "Medición cercana";
+            case TipoNotificacion.PagoProximo: return "Pago próximo";
             default: return tipo.ToString();
         }
     }

@@ -6,7 +6,15 @@ using System.Threading.Tasks;
 
 namespace PowerGym.Nucleo.Modelos
 {
-    class PagoDetalle
+    public class PagoDetalle
     {
+        public Pago Pago { get; }
+        public string NombreUsuario { get; }
+
+        public PagoDetalle(Pago pago, string nombreUsuario)
+        {
+            Pago = pago;
+            NombreUsuario = nombreUsuario;
+        }
     }
 }

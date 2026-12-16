@@ -140,7 +140,7 @@ namespace PowerGym.Servicios
 
         // Crea la notificación solo si no existe una igual (evita duplicados al reabrir).
         // "fecha = null" es opcional: si no se manda, se usa la hora actual.
-        private void Crear(int idDestinatario, bool esEntrenador, TipoNotificacion tipo,
+        public bool Crear(int idDestinatario, bool esEntrenador, TipoNotificacion tipo,
                            string mensaje, DateTime? fecha = null)
         {
             bool yaExiste = _notificaciones.ObtenerTodos().Any(n =>
@@ -150,12 +150,13 @@ namespace PowerGym.Servicios
                 && n.Mensaje == mensaje);
 
             if (yaExiste)
-                return;
+                return false;
 
             // "fecha ?? DateTime.Now" = usa fecha; si es null, usa la hora actual.
             var nueva = new Notificacion(0, idDestinatario, fecha ?? DateTime.Now, tipo, mensaje);
             nueva.EsEntrenador = esEntrenador;
             _notificaciones.Agregar(nueva);
+            return true;
         }
 
 

@@ -6,7 +6,5 @@ using System.Threading.Tasks;
 
 namespace PowerGym.Nucleo.Modelos
 {
-    class EstadoPago
-    {
-    }
+ public enum EstadoPago { Pendiente, Pagado, Vencido}
 }

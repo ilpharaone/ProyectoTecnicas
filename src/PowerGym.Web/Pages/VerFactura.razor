@@ -1,5 +1,50 @@
-﻿<h3>VerFactura</h3>
+﻿@page "/factura/{IdPago:int}"
+@attribute [Authorize(Roles = "Administrador,Usuario")]
+@inject ServicioSesion Sesion
+@inject IPagosControlador Controlador
+@inject IJSRuntime JS
+
+@if (!string.IsNullOrEmpty(error))
+{
+    <div class="alert alert-warning">@error</div>
+}
+else if (detalle != null)
+{
+    <div class="card" style="max-width:560px">
+        <div class="card-body">
+            <h3>PowerGym</h3>
+            <h5>Factura N.º @detalle.Factura.Numero.ToString("D6")</h5>
+            <p>Fecha de emisión: @detalle.Factura.FechaEmision.ToString("dd/MM/yyyy HH:mm")</p>
+            <hr />
+            <p><strong>Cliente:</strong> @detalle.Cliente (@detalle.NombreUsuario)</p>
+            <table class="table table-sm">
+                <tr><td>@detalle.Factura.Concepto</td><td class="text-right">@detalle.Factura.Monto.ToString("N0")</td></tr>
+                <tr><th>Total</th><th class="text-right">@detalle.Factura.Monto.ToString("N0")</th></tr>
+            </table>
+            <p class="text-muted mb-0">Estado: Pagado</p>
+        </div>
+    </div>
+    <button class="btn btn-primary mt-3 no-imprimir" @onclick="Imprimir">Imprimir</button>
+}
+<a class="btn btn-link mt-3 no-imprimir" href="@(Sesion.Persona is Administrador ? "pagos" : "mis-pagos")">Volver</a>
 
 @code {
+    [Parameter] public int IdPago { get; set; }
+    private FacturaDetalle detalle;
+    private string error;
 
+    protected override void OnParametersSet()
+    {
+        try
+        {
+            detalle = Controlador.ObtenerFactura(Sesion.Persona, IdPago);
+            error = null;
+        }
+        catch (Exception ex) when (ex is KeyNotFoundException || ex is UnauthorizedAccessException)
+        {
+            error = ex.Message;
+        }
+    }
+
+    private async Task Imprimir() => await JS.InvokeVoidAsync("window.print");
 }

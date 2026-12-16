@@ -14,5 +14,6 @@ namespace PowerGym.Modelos
         Descansa,
         RutinaExpirando,
         MedicionPronto,
+        PagoProximo
     }
 }

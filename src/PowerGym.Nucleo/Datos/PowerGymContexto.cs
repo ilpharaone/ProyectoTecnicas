@@ -16,7 +16,7 @@ namespace PowerGym.Nucleo.Datos
     {
         public PowerGymContexto(DbContextOptions<PowerGymContexto> opciones) : base(opciones) { }
 
-        // Cada DbSet es una tabla. Usuarios y entrenadores comparten la tabla Personas.
+        
         public DbSet<Persona> Personas => Set<Persona>();
         public DbSet<Rutina> Rutinas => Set<Rutina>();
         public DbSet<Visitas> RegistroVisitas => Set<Visitas>();
@@ -24,7 +24,9 @@ namespace PowerGym.Nucleo.Datos
         public DbSet<ClasesGimnasio> Clases => Set<ClasesGimnasio>();
         public DbSet<Insignia> Insignias => Set<Insignia>();
         public DbSet<Notificacion> Notificaciones => Set<Notificacion>();
-
+        public DbSet<Pago> Pagos => Set<Pago>();
+        public DbSet<Factura> Facturas => Set<Factura>();
+        public DbSet<Configuracion> Configuraciones => Set<Configuracion>();
         protected override void OnModelCreating(ModelBuilder modelo)
         {
             ConfigurarPersonas(modelo);
@@ -32,6 +34,7 @@ namespace PowerGym.Nucleo.Datos
             ConfigurarRegistros(modelo);
             ConfigurarClases(modelo);
             ConfigurarInsignias(modelo);
+            ConfigurarPagos(modelo);
         }
 
         private static void ConfigurarPersonas(ModelBuilder modelo)
@@ -39,15 +42,14 @@ namespace PowerGym.Nucleo.Datos
             modelo.Entity<Persona>(p =>
             {
                 p.ToTable("Personas");
-                p.HasIndex(x => x.NombreUsuario).IsUnique();   // el login no admite repetidos
-                // Herencia en una sola tabla: la columna Rol dice qué clase es cada fila.
+                p.HasIndex(x => x.NombreUsuario).IsUnique();  
+               
                 p.HasDiscriminator<string>("Rol")
                  .HasValue<Usuario>("Usuario")
                  .HasValue<Entrenador>("Entrenador")
                  .HasValue<Administrador>("Administrador");
             });
 
-            // El enum se guarda como texto legible ("Personal"), no como número.
             modelo.Entity<Entrenador>().Property(e => e.Tipo).HasConversion<string>();
 
             modelo.Entity<Usuario>().HasOne<Entrenador>().WithMany()
@@ -63,7 +65,7 @@ namespace PowerGym.Nucleo.Datos
                 r.HasOne<Entrenador>().WithMany().HasForeignKey(x => x.IdEntrenador)
                  .OnDelete(DeleteBehavior.Restrict);
 
-                // Ejercicio no tiene Id propio: pertenece a su rutina (tipo "owned").
+               
                 r.OwnsMany(x => x.Ejercicios, e =>
                 {
                     e.ToTable("Ejercicios");
@@ -81,7 +83,7 @@ namespace PowerGym.Nucleo.Datos
                 v.ToTable("Visitas");
                 v.HasOne<Usuario>().WithMany().HasForeignKey(x => x.IdUsuario);
                 v.HasOne<ClasesGimnasio>().WithMany().HasForeignKey(x => x.IdClase)
-                 .IsRequired(false);   // IdClase vacío = entrenamiento libre
+                 .IsRequired(false);   
             });
 
             modelo.Entity<Medicion>(m =>
@@ -125,11 +127,36 @@ namespace PowerGym.Nucleo.Datos
                 i.HasOne<Usuario>().WithMany().HasForeignKey(x => x.IdUsuario);
             });
 
-            // Las dos hijas tienen una propiedad "Tipo": cada una usa su propia columna.
+
             modelo.Entity<InsigniaLogro>().Property(x => x.Tipo)
                   .HasColumnName("TipoLogro").HasConversion<string>();
             modelo.Entity<InsigniaVerguenza>().Property(x => x.Tipo)
                   .HasColumnName("TipoVerguenza").HasConversion<string>();
+        }
+
+        private static void ConfigurarPagos(ModelBuilder modelo)
+        {
+            modelo.Entity<Pago>(p =>
+            {
+                p.ToTable("Pagos");
+                p.Property(x => x.Estado).HasConversion<string>();
+                p.HasIndex(x => new { x.IdUsuario, x.Periodo }).IsUnique();   // una mensualidad por usuario y mes
+                p.HasOne<Usuario>().WithMany().HasForeignKey(x => x.IdUsuario);
+            });
+
+            modelo.Entity<Factura>(f =>
+            {
+                f.ToTable("Facturas");
+                f.HasIndex(x => x.Numero).IsUnique();
+                f.HasIndex(x => x.IdPago).IsUnique();
+                f.HasOne<Pago>().WithMany().HasForeignKey(x => x.IdPago);
+            });
+
+            modelo.Entity<Configuracion>(c =>
+            {
+                c.ToTable("Configuracion");
+                c.HasIndex(x => x.Clave).IsUnique();
+            });
         }
     }
 }

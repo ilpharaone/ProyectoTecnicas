@@ -31,7 +31,9 @@ namespace PowerGym.Web.Configuracion
             servicios.AddSingleton<IRepositorio<Insignia>, RepositorioEf<Insignia>>();
             servicios.AddSingleton<IRepositorio<Notificacion>, RepositorioEf<Notificacion>>();
             servicios.AddSingleton<IRepositorio<Persona>, RepositorioEf<Persona>>();
-            
+            servicios.AddSingleton<IRepositorio<Pago>, RepositorioEf<Pago>>();
+            servicios.AddSingleton<IRepositorio<Factura>, RepositorioEf<Factura>>();
+            servicios.AddSingleton<IRepositorio<Configuracion>, RepositorioEf<Configuracion>>();
 
             servicios.AddSingleton<IReglaInsignia, ReglaVisitas>();
             servicios.AddSingleton<IReglaInsignia, ReglaMusculatura>();
@@ -51,6 +53,9 @@ namespace PowerGym.Web.Configuracion
             servicios.AddSingleton<Aumentos>();
             servicios.AddSingleton<ServicioInformacion>();
             servicios.AddSingleton<ServicioEstadisticas>();
+            servicios.AddSingleton<ServicioConfiguracion>();
+            servicios.AddSingleton<ServicioPagos>();
+            servicios.AddSingleton<ServicioFacturacion>();
 
             servicios.AddSingleton<ILoginControlador, LoginControlador>();
             servicios.AddSingleton<IRegistroControlador, RegistroControlador>();
@@ -62,7 +67,7 @@ namespace PowerGym.Web.Configuracion
             servicios.AddSingleton<INotificacionesControlador, NotificacionesControlador>();
             servicios.AddSingleton<IInformacionControlador, InformacionControlador>();
             servicios.AddSingleton<IEstadisticasControlador, EstadisticasControlador>();
-
+            servicios.AddSingleton<IPagosControlador, PagosControlador>();
             return servicios;
         }
 
@@ -72,7 +77,9 @@ namespace PowerGym.Web.Configuracion
             var notificaciones = proveedor.GetRequiredService<ServicioNotificaciones>();
             var rutinas = proveedor.GetRequiredService<ServicioRutinas>();
 
-            
+            proveedor.GetRequiredService<ServicioConfiguracion>().CrearPredeterminadas();
+            proveedor.GetRequiredService<ServicioPagos>().ProcesarAlCargar(DateTime.Today);
+
             insignias.InsigniaOtorgada += notificaciones.AlOtorgarseInsignia;
             rutinas.RutinaAgregada += notificaciones.AlAgregarseRutina;
 
